@@ -3,7 +3,6 @@ services:
     container_name: app
     build: .
     command: sh -c "python manage.py makemigrations && python manage.py migrate && gunicorn core.wsgi:application -c gunicorn_config.conf --reload"
-
     volumes:
       - static_volume:/code/back/statics/
       - .:/code/back/
@@ -19,19 +18,18 @@ services:
 
   redis:
     container_name: redis
-    image: docker.arvancloud.ir/redis:7.2
+    image: redis:7.2
     ports:
-      - "6379:3679"
+      - "6379:6379"
     restart: on-failure
     environment:
       - TZ=Asia/Tehran
     networks:
       - main
 
-
   postgres:
     container_name: postgres
-    image: docker.arvancloud.ir/postgres:16.1
+    image: postgres:16.1
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
@@ -45,40 +43,38 @@ services:
       - "5433:5432"
     mem_limit: 1gb
 
-
-
   celery_worker:
     container_name: celery_worker
     build: .
-    command: sh -c "celery -A core worker -l INFO"
+    command: celery -A core.celery worker -l INFO
     depends_on:
       - app
+    env_file:
+      - ./.env
     environment:
       - TZ=Asia/Tehran
       - C_FORCE_ROOT=true
-      - CELERY_BROKER_URL=redis://redis:6379/0
     networks:
       - main
     restart: on-failure
     volumes:
       - .:/code/back/
-
 
   celery_beat:
     container_name: celery_beat
     build: .
-    command: "celery -A core beat -l info"
-    networks:
-      - main
+    command: celery -A core.celery beat -l INFO
     depends_on:
       - app
+    env_file:
+      - ./.env
     environment:
       - TZ=Asia/Tehran
-      - CELERY_BROKER_URL=redis://redis:6379/0
+    networks:
+      - main
     restart: on-failure
     volumes:
       - .:/code/back/
-        - static_volume:/code/back/statics/
 
 
   nginx:
@@ -86,7 +82,7 @@ services:
     command: nginx -g 'daemon off;'
     depends_on:
       - app
-    image: docker.arvancloud.ir/nginx:1.25
+    image: nginx:1.25
     networks:
       - main
     ports:
@@ -100,12 +96,9 @@ services:
       - /etc/letsencrypt/:/etc/letsencrypt/
       - static_volume:/statics/
 
-
-
 networks:
   main:
 
 volumes:
   postgres_data:
-    driver: local
   static_volume:

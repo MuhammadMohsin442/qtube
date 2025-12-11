@@ -91,16 +91,23 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
-
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql_psycopg2",
-        "NAME": config('POSTGRES_NAME'),
-        "USER": config('POSTGRES_USER'),
-        "PASSWORD": config('POSTGRES_PASSWORD'),
-        "HOST": 'postgres',
+     "default": {
+         "ENGINE": "django.db.backends.postgresql_psycopg2",
+         "NAME": config('POSTGRES_NAME'),
+         "USER": config('POSTGRES_USER'),
+         "PASSWORD": config('POSTGRES_PASSWORD'),
+         "HOST": 'postgres',
         "PORT": "5432"}
-}
+  }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -134,13 +141,11 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'statics/'
-
-STATIC_ROOT = 'statics'
-STATICFILES_DIRS = ['static_dir']
+STATIC_URL = '/statics/'
+STATIC_ROOT = '/code/back/statics/'   # matches docker-compose volume
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = "media"
+MEDIA_ROOT = '/code/back/media/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
